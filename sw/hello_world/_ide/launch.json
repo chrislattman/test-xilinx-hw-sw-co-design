@@ -28,7 +28,7 @@
 					"psDevice": "Auto Detect"
 				},
 				"resetAPU": false,
-				"bitstreamFile": "/home/chris/test-xilinx-hw-sw-co-design/fpga/fpga.runs/impl_1/artyz7_wrapper.bit",
+				"bitstreamFile": "${workspaceFolder}/hello_world/_ide/bitstream/artyz7_wrapper.bit",
 				"zynqInitialization": {
 					"isFsbl": true,
 					"usingFSBL": {
