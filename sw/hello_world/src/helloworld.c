@@ -3,6 +3,7 @@
  * Requires simple-mode S2MM and the Vitis SDT DMA configuration API.
  */
 
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -33,8 +34,8 @@
 static XAxiDma dma;
 /* Keep the DDR buffer on dedicated cache lines, including for short transfers. */
 static uint32_t rx_buffer[CAPTURE_MAX_WORDS] __attribute__((aligned(CAPTURE_CACHE_LINE_BYTES)));
-_Static_assert(sizeof(uint32_t) == 4U, "The stream contains four-byte words");
-_Static_assert((sizeof(rx_buffer) % CAPTURE_CACHE_LINE_BYTES) == 0U, "Buffer must occupy whole cache lines");
+static_assert(sizeof(uint32_t) == 4U, "The stream contains four-byte words");
+static_assert((sizeof(rx_buffer) % CAPTURE_CACHE_LINE_BYTES) == 0U, "Buffer must occupy whole cache lines");
 
 /* Order memory and MMIO accesses when transferring buffer ownership. */
 static void complete_accesses(void)
