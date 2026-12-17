@@ -91,6 +91,8 @@ vivado_hls.log
 # ------------------------------------------------------------------------------
 images/
 components/
+# PeakRDL-rust output (see README.md), not PetaLinux components
+!sw/rust_apps_libs/*/src/regs/components/
 peta_tmp/
 .petalinux/
 
