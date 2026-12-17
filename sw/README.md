@@ -15,15 +15,11 @@ The generated register code checks access rights at compile time: `control` has 
 
 To build, build the platform (`artyz7_platform`) in Vitis first, since the bindings are generated from the BSP's `include/` and link against its `lib/*.a`. Then source the Vitis environment (`settings64.sh`, so that Vitis' `arm-none-eabi-gcc` is on `PATH`) and run `cargo build --release` (or `cargo build`) from `sw/`. The ELF is `sw/target/armv7a-none-eabihf/<release|debug>/hello-world-rs`.
 
-To run it over JTAG:
-
-- Run `hw_server -s tcp:127.0.0.1:3121` in one shell
-- Run `xsdb sw/run.tcl` in another (`xsdb sw/run.tcl debug` for the debug build, `xsdb sw/run.tcl c` for the C application)
-- The output on the USB-UART (115200 baud) should match the C application's, ending in `ALL CAPTURES PASSED`
+To run it, use the same launch configuration as the C application (`hello_world/_ide/launch.json`) with its `elfFile` pointed at the Rust ELF. Vitis doesn't build the Rust application, so run `cargo build` before every launch. The output on the USB-UART (115200 baud) should match the C application's, ending in `ALL CAPTURES PASSED`.
 
 Notes:
 
-- `run.tcl` programs the exported platform's bitstream (`artyz7_platform/export/artyz7_platform/hw/artyz7_wrapper.bit`), which matches the XSA. The copy in `hello_world/_ide/bitstream`, which `hello_world/_ide/launch.json` uses, is made when the launch configuration is created and isn't refreshed when the platform is updated. With a stale copy, the first access to the dummy peripheral fails with a synchronous external abort (both applications hang after printing `Dummy registers = 0x43C10000`)
+- The bitstream in `hello_world/_ide/bitstream`, which `hello_world/_ide/launch.json` programs, is copied when the launch configuration is created and isn't refreshed when the platform is updated. If it's older than the exported platform's bitstream (`artyz7_platform/export/artyz7_platform/hw/artyz7_wrapper.bit`, which matches the XSA), the first access to the dummy peripheral fails with a synchronous external abort, and both applications hang after printing `Dummy registers = 0x43C10000`
 - `rust_apps_libs/hello_world_rs/linker.ld` is a copy of `hello_world/src/lscript.ld`. Keep it in sync when you change the memory map
 - The capture registers have no SystemRDL description yet (`capture_regs.sv` is hand-written), so `main.rs` mirrors the C application's `CAP_*` offsets. Once they move to SystemRDL, generate a `capture_regs` crate the same way as `dummy_regs`
 - Function-like macros can't be bound automatically, so the ones used here (`XAxiDma_ReadReg`, `XAxiDma_IntrAckIrq`, `dsb`, ...) are wrapped in `rust_platform/xil_bsp_build/c/xilrs_shim.c`. Add a `xilrs_<Name>` wrapper there when you need another
